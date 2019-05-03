@@ -11,7 +11,7 @@ To get up and running with our C# library quickly, see the GUIDE here: https://g
 ## Support
 
 * https://github.com/bitpay/csharp-bitpay-client/issues
-* https://help.bitpay.com/
+* https://support.bitpay.com
 
 ## Contribute
 
@@ -21,7 +21,7 @@ To contribute to this project, please fork and submit a pull request.
 
 The MIT License (MIT)
 
-Copyright (c) 2013-2015 BitPay, Inc.
+Copyright (c) 2013-2019 BitPay, Inc.
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
