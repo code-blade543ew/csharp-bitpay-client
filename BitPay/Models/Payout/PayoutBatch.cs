@@ -12,6 +12,8 @@ namespace BitPaySDK.Models.Payout
         public const string MethodVwap24 = "vwap_24hr";
 
         private string _currency = "";
+        private string _ledgerCurrency = "";
+        private dynamic _exchangeRates;
 
         /// <summary>
         ///     Constructor, create an empty PayoutBatch object.
@@ -35,11 +37,12 @@ namespace BitPaySDK.Models.Payout
         ///     processed on the same day.
         /// </param>
         /// <param name="instructions">Payout instructions.</param>
-        public PayoutBatch(string currency, DateTime effectiveDate, List<PayoutInstruction> instructions) : this()
+        public PayoutBatch(string currency, DateTime effectiveDate, List<PayoutInstruction> instructions, string ledgerCurrency) : this()
         {
             Currency = currency;
             EffectiveDate = effectiveDate;
             Instructions = instructions;
+            LedgerCurrency = ledgerCurrency;
             _computeAndSetAmount();
         }
 
@@ -66,6 +69,19 @@ namespace BitPaySDK.Models.Payout
                     throw new BitPayException("Error: currency code must be a type of BitPayAPI.Models.Currency");
 
                 _currency = value;
+            }
+        }
+
+        [JsonProperty(PropertyName = "ledgerCurrency")]
+        public string LedgerCurrency
+        {
+            get => _ledgerCurrency;
+            set
+            {
+                if (!Models.Currency.isValid(value))
+                    throw new BitPayException("Error: currency code must be a type of BitPayAPI.Models.Currency");
+
+                _ledgerCurrency = value;
             }
         }
 
@@ -112,11 +128,19 @@ namespace BitPaySDK.Models.Payout
 
         public double Btc { get; set; }
 
+        public string Message { get; set; }
+
         [JsonConverter(typeof(Converters.DateStringConverter))]
         public DateTime RequestDate { get; set; }
 
         [JsonConverter(typeof(Converters.DateStringConverter))]
         public DateTime DateExecuted { get; set; }
+
+        public dynamic ExchangeRates
+        {
+            get => _exchangeRates;
+            set => _exchangeRates = JsonConvert.DeserializeObject(value.ToString(Formatting.None));
+        }
 
         // Private methods
         //
@@ -147,6 +171,10 @@ namespace BitPaySDK.Models.Payout
         {
             return !string.IsNullOrEmpty(NotificationEmail);
         }
+        public bool ShouldSerializeToken()
+        {
+            return !string.IsNullOrEmpty(Token);
+        }
 
         public bool ShouldSerializeNotificationUrl()
         {
@@ -154,6 +182,11 @@ namespace BitPaySDK.Models.Payout
         }
 
         public bool ShouldSerializeId()
+        {
+            return false;
+        }
+
+        public bool ShouldSerializeExchangeRates()
         {
             return false;
         }
